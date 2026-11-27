@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "deeporebeam",
+  "version": "${version}",
+  "name": "Deep Ore Beam",
+  "description": "Tia xuyên tường báo deepslate coal / deepslate emerald bằng seed (kiểu OreSim), đếm quặng đã đào.",
+  "authors": ["me"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.deeporebeam.DeepOreBeamClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
