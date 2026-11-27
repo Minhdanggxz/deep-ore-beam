@@ -14,6 +14,7 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -31,6 +32,9 @@ import java.util.Map;
 public class DeepOreBeamClient implements ClientModInitializer {
     /** Danh sách ore đang hiển thị (cập nhật mỗi 10 tick trên client thread). */
     public static volatile List<OreSim.OreBlock> renderList = new ArrayList<>();
+
+    public static volatile BlockPos testPos;
+    public static volatile long testUntil;
 
     private static final Map<Long, List<OreSim.Vein>> CACHE = new HashMap<>();
     private static ClientWorld lastWorld;
@@ -51,6 +55,45 @@ public class DeepOreBeamClient implements ClientModInitializer {
         WorldRenderEvents.LAST.register(BeamRenderer::render);
         HudRenderCallback.EVENT.register(DeepOreBeamClient::onHud);
         ClientCommandRegistrationCallback.EVENT.register(Commands::register);
+    }
+
+    public static void startTest() {
+        ClientPlayerEntity p = MinecraftClient.getInstance().player;
+        if (p == null) return;
+        testPos = BlockPos.ofFloored(p.getPos().add(p.getRotationVec(1.0f).multiply(3.0)));
+        testUntil = System.currentTimeMillis() + 15000L;
+    }
+
+    public static List<String> debugInfo() {
+        List<String> out = new ArrayList<>();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.world == null) return out;
+        Vec3d pp = mc.player.getPos();
+        int veins = 0, blocks = 0, vis = 0;
+        double best = Double.MAX_VALUE;
+        OreSim.OreBlock bestOb = null;
+        for (List<OreSim.Vein> l : CACHE.values()) {
+            for (OreSim.Vein v : l) {
+                veins++;
+                for (OreSim.OreBlock ob : v.blocks) {
+                    blocks++;
+                    if (ob.visible) vis++;
+                    double dx = ob.pos.getX() + 0.5 - pp.x, dy = ob.pos.getY() + 0.5 - pp.y, dz = ob.pos.getZ() + 0.5 - pp.z;
+                    double d = dx * dx + dy * dy + dz * dz;
+                    if (d < best) { best = d; bestOb = ob; }
+                }
+            }
+        }
+        out.add("Chunk đã sim: " + CACHE.size() + " | vein: " + veins + " | block: " + blocks + " | visible: " + vis
+                + " | đang vẽ: " + renderList.size() + " | y người chơi: " + (int) pp.y);
+        if (bestOb != null) {
+            String now = Registries.BLOCK.getId(mc.world.getBlockState(bestOb.pos).getBlock()).getPath();
+            out.add("Gần nhất: " + bestOb.type + " " + bestOb.pos.getX() + " " + bestOb.pos.getY() + " " + bestOb.pos.getZ()
+                    + " (cách " + (int) Math.sqrt(best) + ") | hiện tại là: " + now + " | visible=" + bestOb.visible);
+        } else {
+            out.add("Chưa có block sim nào.");
+        }
+        return out;
     }
 
     public static void clearSim() {

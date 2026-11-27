@@ -79,6 +79,14 @@ final class Commands {
                             DeepOreBeamClient.clearSim();
                             return say(c, "emerald index = " + Config.get().emeraldIndex + " (-1 = tự tính)");
                         }))))
+                .then(literal("debug").executes(c -> {
+                    for (String line : DeepOreBeamClient.debugInfo()) say(c, line);
+                    return 1;
+                }))
+                .then(literal("test").executes(c -> {
+                    DeepOreBeamClient.startTest();
+                    return say(c, "Đã đặt khối test (xanh dương) trước mặt 3 block, 15 giây.");
+                }))
                 .then(literal("reset").executes(c -> {
                     Config.get().minedCoal = 0;
                     Config.get().minedEmerald = 0;

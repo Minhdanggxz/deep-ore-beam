@@ -25,7 +25,8 @@ public final class BeamRenderer {
         Config cfg = Config.get();
         if (!cfg.enabled) return;
         List<OreSim.OreBlock> list = DeepOreBeamClient.renderList;
-        if (list.isEmpty()) return;
+        boolean hasTest = DeepOreBeamClient.testPos != null && System.currentTimeMillis() < DeepOreBeamClient.testUntil;
+        if (list.isEmpty() && !hasTest) return;
 
         boolean any = false;
         for (OreSim.OreBlock ob : list) {
@@ -34,7 +35,7 @@ public final class BeamRenderer {
                 break;
             }
         }
-        if (!any) return;
+        if (!any && !hasTest) return;
 
         MatrixStack matrices = ctx.matrixStack();
         if (matrices == null) return;
@@ -73,6 +74,14 @@ public final class BeamRenderer {
                 box(buf, mat, x + 0.5f - w, y + 0.5f, z + 0.5f - w, x + 0.5f + w, y + 0.5f + height, z + 0.5f + w,
                         r, g, b, 0.6f);
             }
+        }
+
+        if (hasTest) {
+            float tx = (float) (DeepOreBeamClient.testPos.getX() - cam.x);
+            float ty = (float) (DeepOreBeamClient.testPos.getY() - cam.y);
+            float tz = (float) (DeepOreBeamClient.testPos.getZ() - cam.z);
+            box(buf, mat, tx, ty, tz, tx + 1f, ty + 1f, tz + 1f, 0.2f, 0.8f, 1.0f, 0.4f);
+            box(buf, mat, tx + 0.42f, ty + 0.5f, tz + 0.42f, tx + 0.58f, ty + 0.5f + height, tz + 0.58f, 0.2f, 0.8f, 1.0f, 0.6f);
         }
 
         BufferRenderer.drawWithGlobalProgram(buf.end());
